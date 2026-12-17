@@ -4,9 +4,10 @@ import json
 from functools import partial
 
 import requests
-from jinja2 import Template
 from requests.auth import HTTPBasicAuth
 from requests_oauthlib import OAuth2Session
+
+from api.lib.template_render import render_template
 
 
 class BearerAuth(requests.auth.AuthBase):
@@ -84,15 +85,15 @@ def webhook_request(webhook, payload):
 
     payload = {k: v or '' for k, v in payload.items()}
 
-    url = Template(webhook['url']).render(payload)
+    url = render_template(webhook['url'], payload)
 
     params = webhook.get('parameters') or None
     if isinstance(params, dict):
-        params = json.loads(Template(json.dumps(params)).render(payload).encode('utf-8'))
+        params = json.loads(render_template(json.dumps(params), payload).encode('utf-8'))
 
-    headers = json.loads(Template(json.dumps(webhook.get('headers') or {})).render(payload))
+    headers = json.loads(render_template(json.dumps(webhook.get('headers') or {}), payload))
 
-    data = Template(json.dumps(webhook.get('body', ''))).render(payload).encode('utf-8')
+    data = render_template(json.dumps(webhook.get('body', '')), payload).encode('utf-8')
     auth = _wrap_auth(**webhook.get('authorization', {}))
 
     if (webhook.get('authorization', {}).get("type") or '').lower() == 'oauth2.0':

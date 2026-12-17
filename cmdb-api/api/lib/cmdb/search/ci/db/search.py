@@ -9,7 +9,6 @@ import time
 from flask import abort
 from flask import current_app
 from flask_login import current_user
-from jinja2 import Template
 from sqlalchemy import text
 
 from api.extensions import db
@@ -35,6 +34,7 @@ from api.lib.cmdb.utils import TableMap
 from api.lib.cmdb.utils import ValueTypeMap
 from api.lib.perm.acl.acl import ACLManager
 from api.lib.perm.acl.acl import is_app_admin
+from api.lib.template_render import render_template
 from api.lib.utils import handle_arg_list
 
 
@@ -127,7 +127,7 @@ class Search(object):
                         ci_filter = self.type2filter_perms[ci_type.id].get('ci_filter')
                         if ci_filter and self.use_ci_filter and not self.use_id_filter:
                             sub = []
-                            ci_filter = Template(ci_filter).render(user=current_user)
+                            ci_filter = render_template(ci_filter, dict(user=current_user))
                             for i in ci_filter.split(','):
                                 if type_num == 1:
                                     if i.startswith("~") and not sub:

@@ -5,11 +5,11 @@ import json
 import requests
 import six
 from flask import current_app
-from jinja2 import Template
 from markdownify import markdownify as md
 
 from api.lib.common_setting.notice_config import NoticeConfigCRUD
 from api.lib.mail import send_mail
+from api.lib.template_render import render_template
 
 
 def _request_messenger(subject, body, tos, sender, payload):
@@ -22,7 +22,7 @@ def _request_messenger(subject, body, tos, sender, payload):
     flat_tos = []
     for i in params['tos']:
         if i.strip():
-            to = Template(i).render(payload)
+            to = render_template(i, payload)
             if isinstance(to, list):
                 flat_tos.extend(to)
             elif isinstance(to, six.string_types):
@@ -59,13 +59,13 @@ def _request_messenger(subject, body, tos, sender, payload):
 def notify_send(subject, body, methods, tos, payload=None):
     payload = payload or {}
     payload = {k: '' if v is None else v for k, v in payload.items()}
-    subject = Template(subject).render(payload)
-    body = Template(body).render(payload)
+    subject = render_template(subject, payload)
+    body = render_template(body, payload)
 
     res = ''
     for method in methods:
         if method == "email" and not current_app.config.get('USE_MESSENGER', True):
-            send_mail(None, [Template(to.get('email')).render(payload) for to in tos], subject, body)
+            send_mail(None, [render_template(to.get('email'), payload) for to in tos], subject, body)
 
         res += (_request_messenger(subject, body, tos, method, payload) + "\n")
 

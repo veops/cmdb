@@ -21,7 +21,7 @@ future==0.18.3
 gunicorn==21.0.1
 hvac==2.0.0
 itsdangerous==2.1.2
-Jinja2==3.1.2
+Jinja2==3.1.6
 jinja2schema==0.1.4
 jsonschema==4.18.0
 kombu>=5.3.1
